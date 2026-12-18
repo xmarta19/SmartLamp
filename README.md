@@ -98,10 +98,22 @@ Os comandos da versão com Bluetooth continuam disponíveis, enviados como mensa
 
 Nota: o sensor MQ precisa de cerca de 1 minuto a aquecer antes de dar alertas.
 
+## Testes
+
+<table>
+<tr><th>LCD com os dados do ambiente</th><th>Método direto <code>ligar</code> no portal</th></tr>
+<tr><td><img src="docs/testes/04-lcd-ambiente.jpg" width="400"></td><td><img src="docs/testes/01-metodo-direto-ligar.jpg" width="400"></td></tr>
+<tr><th>Device Twin: alterar <code>tempFrio</code></th><th>Telemetria a chegar ao IoT Hub</th></tr>
+<tr><td><img src="docs/testes/08-device-twin-desired-tempfrio-30.jpg" width="400"></td><td><img src="docs/testes/19-telemetria-a-chegar.jpg" width="400"></td></tr>
+</table>
+
+Os restantes prints estão em [`docs/testes/`](docs/testes/).
+
 ## Estrutura
 
 ```
 firmware/SmartLamp_Cloud/   firmware do ESP32
+docs/testes/                prints dos testes
 ```
 
 ## Autores
