@@ -1,83 +1,108 @@
 # SmartLamp
 
-Protótipo de candeeiro de secretária inteligente feito com Arduino, desenvolvido na UMAIA.
+Candeeiro de secretária inteligente ligado à cloud. Acende quando deteta presença, ajusta o brilho à luz ambiente e avisa quando a temperatura ou a qualidade do ar saem dos limites. É controlado e configurado através do Azure IoT Hub.
 
-Liga sozinho quando deteta alguém, ajusta o brilho à luz ambiente, avisa quando a sala está fria ou o ar está mau e pode ser controlado pelo telemóvel por Bluetooth.
+## Funcionalidades
 
-**Relatório:** [Relatório - SmartLamp](docs/Relatorio_SmartLamp.md)
+- Modo automático com sensor de presença (PIR) e sensor de luz (LDR)
+- Monitorização de temperatura, humidade e qualidade do ar
+- Alertas no LCD e no buzzer
+- Envio periódico de leituras para o Azure IoT Hub
+- Controlo remoto através de métodos diretos e mensagens cloud-to-device
+- Configuração remota dos limites, sem reprogramar
 
-## Protótipo
+## Tecnologias
 
-| Presença detetada, lâmpada ligada | Sem presença, lâmpada desligada | Ecrã do ambiente |
-|---|---|---|
-| ![Lâmpada ligada](images/lampada-ligada.jpg) | ![Lâmpada desligada](images/lampada-desligada.jpg) | ![Ecrã do ambiente](images/ecra-ambiente.jpg) |
-
-## Documentos
-
-- [Relatório](docs/Relatorio_SmartLamp.md)
-- [Apresentação (PowerPoint)](docs/Apresentacao_SmartLamp.pptx)
-- [Proposta inicial (PDF)](docs/Proposta_SmartDesk_Lamp.pdf)
-
-## Estrutura
-
-```
-SmartLamp/SmartLamp.ino   código do Arduino
-docs/                     relatório, apresentação e proposta
-images/                   fotos do protótipo
-```
+| Componente | Tecnologia |
+|---|---|
+| Microcontrolador | ESP32 DevKit V1 (ESP-WROOM-32) |
+| Cloud | Azure IoT Hub (plano F1) |
+| Comunicação | MQTT sobre TLS 1.2 |
+| Firmware | C++ (Arduino core para ESP32) |
 
 ## Componentes e pinos
 
 | Pino | Componente |
-|------|------------|
-| A0   | LDR (com resistência de 10 kΩ) |
-| A1   | Sensor de gás MQ |
-| A2   | DHT22 |
-| 2    | PIR HC-SR501 |
-| 3    | Buzzer |
-| 4    | LCD - D7 |
-| 5    | LCD - D6 |
-| 6    | LCD - D5 |
-| 7    | LCD - D4 |
-| 8    | LCD - E |
-| 9    | LED |
-| 10   | Bluetooth HC-06 - TX |
-| 11   | Bluetooth HC-06 - RX |
-| 12   | LCD - RS |
+|---|---|
+| GPIO 34 | LDR (com resistência de 10 kΩ) |
+| GPIO 35 | Sensor de gás MQ (com divisor de tensão de 3 resistências de 10 kΩ) |
+| GPIO 4 | DHT22 |
+| GPIO 27 | PIR HC-SR501 |
+| GPIO 26 | Buzzer |
+| GPIO 25 | LED (com resistência de 220 Ω) |
+| GPIO 22 | LCD - RS |
+| GPIO 21 | LCD - E |
+| GPIO 19 | LCD - D4 |
+| GPIO 18 | LCD - D5 |
+| GPIO 17 (TX2) | LCD - D6 |
+| GPIO 16 (RX2) | LCD - D7 |
+
+O LCD, o PIR e o sensor MQ são alimentados a 5 V (pino VIN). O LDR e o DHT22 usam 3,3 V.
 
 ## Bibliotecas
 
-- SoftwareSerial (já vem com o Arduino IDE)
+- PubSubClient, de Nick O'Leary
+- ArduinoJson (v7), de Benoit Blanchon
+- DHT sensor library, da Adafruit
 - LiquidCrystal (já vem com o Arduino IDE)
-- DHT sensor library, da Adafruit (instalar pelo Library Manager)
 
-## Como usar
+## Instalação
 
-1. Abrir o ficheiro `.ino` no Arduino IDE, escolher a placa Arduino Uno e carregar o programa.
-2. Emparelhar o telemóvel com o módulo HC-06 e abrir a app Serial Bluetooth Terminal a 9600 baud.
-3. Enviar `H` para ver a lista de comandos.
+| Passo | O que fazer |
+|---|---|
+| **1. Placa** | No Boards Manager, instalar `esp32` (Espressif Systems) e escolher `DOIT ESP32 DEVKIT V1` |
+| **2. Bibliotecas** | Instalar as da secção Bibliotecas pelo Library Manager |
+| **3. Credenciais** | Copiar `secrets.example.h` para `secrets.h` e preencher o Wi-Fi (2.4 GHz) e o token |
+| **4. Carregar** | Abrir `SmartLamp_Cloud.ino`, carregar para o ESP32 e abrir o Serial Monitor a 115200 |
 
-## Comandos
+## Controlo pela cloud
 
-Cada comando pode ser enviado como letra ou como palavra, em maiúsculas ou minúsculas.
+| Método direto | Payload | Descrição |
+|---|---|---|
+| `ligar` / `desligar` | `{}` | Liga ou desliga a lâmpada |
+| `auto` | `{}` | Ativa o modo automático |
+| `brilho` | `{"valor": 0-255}` | Define o brilho |
+| `mais` / `menos` | `{}` | Aumenta ou diminui o brilho |
+| `som` | `{"ligado": true}` | Ativa ou desativa o buzzer |
+| `ecra` | `{"pagina": "ambiente"}` | Fixa a página do LCD |
+| `estado` | `{}` | Devolve o estado e as leituras atuais |
+
+### Definições remotas
+
+Os limites da lâmpada podem ser alterados no portal da Azure, sem reprogramar o ESP32 (Device Twin).
+
+| Definição | Descrição | Valor inicial |
+|---|---|---|
+| `tempFrio` | Temperatura abaixo da qual há alerta de frio (°C) | 15 |
+| `arMau` | Valor do sensor de gás acima do qual há alerta | 3000 |
+| `ldrEscuro` | Abaixo deste valor de luz, o brilho é máximo | 1200 |
+| `ldrClaro` | Acima deste valor de luz, a lâmpada apaga | 3200 |
+| `semPresencaSeg` | Segundos sem presença até apagar | 5 |
+| `intervaloEnvioSeg` | Segundos entre envios de leituras | 30 |
+
+### Comandos de texto
+
+Os comandos da versão com Bluetooth continuam disponíveis, enviados como mensagem cloud-to-device no portal ou pelo Serial Monitor.
 
 | Letra | Palavra | O que faz |
-|-------|---------|-----------|
-| `A`   | `AUTO`   | Modo automático |
-| `1`   | `ON`     | Liga a lâmpada (manual) |
-| `0`   | `OFF`    | Desliga a lâmpada (manual) |
-| `+`   | `UP`     | Mais brilho |
-| `-`   | `DOWN`   | Menos brilho |
-| `M`   | `MUTE`   | Som on/off |
-| `L`   | `LAMP`   | Ecrã fixo na lâmpada |
-| `T`   | `TEMP`   | Ecrã fixo no ambiente |
-| `R`   | `ROTATE` | Ecrã a alternar |
-| `S`   | `STATUS` | Estado uma vez |
-| `P`   | `REPEAT` | Estado a cada 2 s |
-| `E`   | `ENV`    | Temperatura, humidade e ar |
-| `H`   | `HELP`   | Lista de comandos |
+|---|---|---|
+| `A` | `AUTO` | Modo automático |
+| `1` | `ON` | Liga a lâmpada (manual) |
+| `0` | `OFF` | Desliga a lâmpada (manual) |
+| `+` | `UP` | Mais brilho |
+| `-` | `DOWN` | Menos brilho |
+| `M` | `MUTE` | Som on/off |
+| `L` | `LAMP` | Ecrã fixo na lâmpada |
+| `T` | `TEMP` | Ecrã fixo no ambiente |
+| `R` | `ROTATE` | Ecrã a alternar |
 
 Nota: o sensor MQ precisa de cerca de 1 minuto a aquecer antes de dar alertas.
+
+## Estrutura
+
+```
+firmware/SmartLamp_Cloud/   firmware do ESP32
+```
 
 ## Autores
 
