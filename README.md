@@ -2,7 +2,8 @@
 
 Candeeiro de secretária inteligente ligado à cloud. Acende quando deteta presença, ajusta o brilho à luz ambiente e avisa quando a temperatura ou a qualidade do ar saem dos limites. É controlado e configurado através do Azure IoT Hub e de uma app Android.
 
-**Relatório:** [Relatório - SmartLamp v2](docs/Relatorio_SmartLamp.md)
+**Relatório:** [Relatório - SmartLamp v2](docs/Relatorio_SmartLamp.md)  
+**Apresentação:** [Apresentação - SmartLamp v2](docs/Apresentacao_SmartLamp.pptx)
 
 ## Protótipo
 
@@ -168,7 +169,7 @@ Os restantes prints estão em [`docs/testes/`](docs/testes/).
 | [`firmware/SmartLamp_Cloud/`](firmware/SmartLamp_Cloud/) | Firmware do ESP32 |
 | [`api/`](api/) | API (Azure Functions) |
 | [`android/`](android/) | App Android |
-| [`docs/`](docs/) | Relatório, diagrama da arquitetura e prints da app |
+| [`docs/`](docs/) | Relatório, apresentação, diagrama da arquitetura e prints da app |
 | [`docs/testes/`](docs/testes/) | Prints dos testes |
 
 ## Autores
