@@ -1,15 +1,22 @@
 # SmartLamp
 
-Candeeiro de secretária inteligente ligado à cloud. Acende quando deteta presença, ajusta o brilho à luz ambiente e avisa quando a temperatura ou a qualidade do ar saem dos limites. É controlado e configurado através do Azure IoT Hub.
+Candeeiro de secretária inteligente ligado à cloud. Acende quando deteta presença, ajusta o brilho à luz ambiente e avisa quando a temperatura ou a qualidade do ar saem dos limites. É controlado e configurado através do Azure IoT Hub e de uma app Android.
+
+## Protótipo
+
+| Lâmpada ligada | Ecrã do ambiente | Alerta de frio |
+|---|---|---|
+| ![Lâmpada ligada](docs/testes/06-led-aceso-lcd-manual.jpg) | ![Ecrã do ambiente](docs/testes/04-lcd-ambiente.jpg) | ![Alerta de frio](docs/testes/10-alerta-frio-lcd.jpg) |
 
 ## Funcionalidades
 
 - Modo automático com sensor de presença (PIR) e sensor de luz (LDR)
 - Monitorização de temperatura, humidade e qualidade do ar
 - Alertas no LCD e no buzzer
-- Envio periódico de leituras para o Azure IoT Hub
+- Envio de leituras para o Azure IoT Hub, de forma periódica e sempre que algo muda
 - Controlo remoto através de métodos diretos e mensagens cloud-to-device
 - Configuração remota dos limites, sem reprogramar
+- App Android com o estado em tempo real, controlo, estatísticas e definições
 
 ## Tecnologias
 
@@ -19,6 +26,10 @@ Candeeiro de secretária inteligente ligado à cloud. Acende quando deteta prese
 | Cloud | Azure IoT Hub (plano F1) |
 | Comunicação | MQTT sobre TLS 1.2 |
 | Firmware | C++ (Arduino core para ESP32) |
+| API | Azure Functions (Node.js) |
+| Histórico | Azure Table Storage |
+| Tempo real | Azure SignalR Service |
+| App | Android (Kotlin, Jetpack Compose) |
 
 ## Componentes e pinos
 
@@ -98,6 +109,37 @@ Os comandos da versão com Bluetooth continuam disponíveis, enviados como mensa
 
 Nota: o sensor MQ precisa de cerca de 1 minuto a aquecer antes de dar alertas.
 
+## API (Azure Functions)
+
+A app não fala diretamente com o IoT Hub. Passa por esta API, que guarda as chaves do hub.
+
+| Endpoint | O que faz |
+|---|---|
+| `GET /api/estado` | Estado da lâmpada e definições (Device Twin) |
+| `POST /api/comando` | Invoca um método direto, por exemplo `{"metodo": "brilho", "payload": {"valor": 128}}` |
+| `POST /api/config` | Altera as definições remotas |
+| `GET /api/painel?horas=24` | Última leitura, eventos, resumo e dados para os gráficos |
+| `GET /api/historico?horas=24` | Leituras guardadas |
+| `POST /api/negotiate` | Ligação ao SignalR, para a app receber as leituras em tempo real |
+
+Uma função à parte recebe a telemetria do IoT Hub, guarda cada leitura na tabela `leituras` e envia-a para a app pelo SignalR.
+
+## App Android
+
+| Ecrã | Conteúdo |
+|---|---|
+| Início | Estado da lâmpada, leituras dos sensores, alertas e eventos recentes |
+| Painel | Ligar, desligar, modo automático, brilho, som e página do LCD |
+| Estatísticas | Tempo ligada, presenças, alertas e gráficos (24 horas, 7 dias, 30 dias) |
+| Definições | Limites do Device Twin e informação do dispositivo |
+
+### Instalar
+
+| Onde | Como |
+|---|---|
+| Telemóvel Android | Descarregar o `SmartLamp.apk` da página [Releases](https://github.com/xmarta19/SmartLamp/releases/latest), abrir o ficheiro e permitir a instalação de apps de fontes desconhecidas quando o Android pedir |
+| PC | Abrir a pasta `android` no Android Studio, copiar `local.properties.example` para `local.properties`, preencher o endereço e a chave da API e carregar em Run (emulador) |
+
 ## Testes
 
 <table>
@@ -111,10 +153,12 @@ Os restantes prints estão em [`docs/testes/`](docs/testes/).
 
 ## Estrutura
 
-```
-firmware/SmartLamp_Cloud/   firmware do ESP32
-docs/testes/                prints dos testes
-```
+| Pasta | Conteúdo |
+|---|---|
+| [`firmware/SmartLamp_Cloud/`](firmware/SmartLamp_Cloud/) | Firmware do ESP32 |
+| [`api/`](api/) | API (Azure Functions) |
+| [`android/`](android/) | App Android |
+| [`docs/testes/`](docs/testes/) | Prints dos testes |
 
 ## Autores
 

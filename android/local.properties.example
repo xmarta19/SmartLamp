@@ -1,0 +1,8 @@
+# Copiar este ficheiro para local.properties e preencher os dois valores.
+# O local.properties nao vai para o GitHub (tem a chave).
+
+# Portal da Azure > Function App > Descricao Geral > Dominio predefinido
+smartlamp.apiUrl=https\://NOME-DA-FUNCTION-APP.azurewebsites.net
+
+# Portal da Azure > Function App > Funcoes > Chaves da aplicacao > default
+smartlamp.apiKey=COLAR-AQUI-A-CHAVE

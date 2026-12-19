@@ -191,6 +191,30 @@ app.http('historico', {
 const horaLisboa = new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Lisbon', hour: 'numeric', hourCycle: 'h23' });
 const NUM_PONTOS = 48;
 
+// Presenca e lampada podem mudar muitas vezes seguidas (o PIR da varios impulsos, o
+// brilho passa por 0 ao arrastar o slider...). Na lista de eventos uma mudanca so conta
+// se o estado anterior ja durava pelo menos 1 minuto, e o fim so conta se o novo estado
+// se mantiver pelo menos 1 minuto. Assim aparece "chegou/saiu" e "ligou/desligou" uma vez.
+const PAUSA_MS = 60 * 1000;
+
+function eventosEstaveis(leituras, ativo, txtInicio, txtFim, tipo, eventos) {
+  const t = (l) => Date.parse(l.hora);
+  let ultimaAtiva = -Infinity;
+  for (let i = 1; i < leituras.length; i++) {
+    const a = leituras[i - 1], b = leituras[i];
+    if (ativo(a)) ultimaAtiva = t(a);
+    if (!ativo(a) && ativo(b) && t(b) - ultimaAtiva >= PAUSA_MS) {
+      eventos.push({ hora: b.hora, tipo, txt: txtInicio });
+    }
+    if (ativo(a) && !ativo(b)) {
+      let j = i + 1;
+      while (j < leituras.length && !ativo(leituras[j])) j++;
+      const fim = j < leituras.length ? t(leituras[j]) : Date.now();
+      if (fim - t(b) >= PAUSA_MS) eventos.push({ hora: b.hora, tipo, txt: txtFim });
+    }
+  }
+}
+
 function calcularEventos(leituras) {
   const eventos = [];
   for (let i = 1; i < leituras.length; i++) {
@@ -198,12 +222,14 @@ function calcularEventos(leituras) {
     const ev = (tipo, txt) => eventos.push({ hora: b.hora, tipo, txt });
     if (!a.alertaAr && b.alertaAr) ev('alerta', 'Alerta de ar poluído');
     if (!a.alertaFrio && b.alertaFrio) ev('alerta', 'Alerta de frio');
-    if (!a.presenca && b.presenca) ev('presenca', 'Presença detetada');
-    if (a.presenca && !b.presenca) ev('presenca', 'Sem presença');
-    if (a.estado !== b.estado && b.estado) ev('comando', b.estado === 'ON' ? 'Lâmpada ligada' : 'Lâmpada desligada');
-    if (a.modo !== b.modo && b.modo) ev('comando', b.modo === 'AUTO' ? 'Modo Auto ativado' : 'Modo manual ativado');
+    if (a.modo !== b.modo && a.modo && b.modo) ev('comando', b.modo === 'AUTO' ? 'Modo Auto ativado' : 'Modo manual ativado');
   }
-  return eventos.reverse().slice(0, 100); // mais recentes primeiro
+  eventosEstaveis(leituras, (l) => !!l.presenca, 'Presença detetada', 'Sem presença', 'presenca', eventos);
+  eventosEstaveis(leituras, (l) => l.estado === 'ON', 'Lâmpada ligada', 'Lâmpada desligada', 'comando', eventos);
+  // Mais recentes primeiro, no maximo 50 de cada tipo
+  eventos.sort((x, y) => (x.hora < y.hora ? 1 : x.hora > y.hora ? -1 : 0));
+  const porTipo = {};
+  return eventos.filter((e) => (porTipo[e.tipo] = (porTipo[e.tipo] || 0) + 1) <= 50);
 }
 
 function calcularResumo(leituras) {
