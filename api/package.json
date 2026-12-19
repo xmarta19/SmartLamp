@@ -1,0 +1,11 @@
+{
+  "name": "smartlamp-api",
+  "version": "1.0.0",
+  "description": "API da SmartLamp (Azure Functions) para a app Android",
+  "main": "src/index.js",
+  "dependencies": {
+    "@azure/data-tables": "^13.3.2",
+    "@azure/functions": "^4.17.1",
+    "azure-iothub": "^1.16.6"
+  }
+}

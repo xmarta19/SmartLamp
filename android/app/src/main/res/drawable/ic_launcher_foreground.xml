@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Icone da app: lampada com gradiente ambar (opcao C4) -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <group android:translateX="27.6" android:translateY="27.6" android:scaleX="2.2" android:scaleY="2.2">
+        <path android:pathData="M12,3a6,6 0 0,0 -4,10.5c0.6,0.6 1,1.4 1,2.5h6c0,-1.1 0.4,-1.9 1,-2.5A6,6 0 0,0 12,3z">
+            <aapt:attr name="android:fillColor">
+                <gradient android:type="linear"
+                    android:startX="12" android:startY="3"
+                    android:endX="12" android:endY="16">
+                    <item android:offset="0" android:color="#FFFFD98A" />
+                    <item android:offset="1" android:color="#FFE9A21F" />
+                </gradient>
+            </aapt:attr>
+        </path>
+        <path android:strokeColor="#FFD98A" android:strokeWidth="2" android:strokeLineCap="round"
+            android:pathData="M9,18h6" />
+        <path android:strokeColor="#E9A21F" android:strokeWidth="2" android:strokeLineCap="round"
+            android:pathData="M10,21h4" />
+    </group>
+</vector>

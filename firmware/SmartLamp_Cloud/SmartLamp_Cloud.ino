@@ -80,6 +80,7 @@ bool alertaFrio = false, alertaAr = false;
 unsigned long ultimaPresenca = 0;
 
 bool estadoMudou = true;       // envia as propriedades reportadas
+bool presencaMudou = false;    // alguem chegou ou saiu
 bool alertasMudaram = false;   // envia logo uma mensagem de alerta
 
 // ---------------------------------------------------------------------
@@ -299,7 +300,7 @@ void aoReceber(char* topicoC, byte* dados, unsigned int tamanho) {
 // ---------------------------------------------------------------------
 void enviarTelemetria(const char* tipo) {
   JsonDocument doc;
-  doc["tipo"] = tipo;  // "leitura" ou "alerta"
+  doc["tipo"] = tipo;  // "leitura", "alerta" ou "evento" (algo mudou)
   if (!isnan(temperatura)) doc["temperatura"] = round(temperatura * 10) / 10.0;
   if (!isnan(humidade)) doc["humidade"] = round(humidade);
   doc["ar"] = ar;
@@ -530,11 +531,24 @@ void loop() {
     ultimoEnvio = millis();
     enviarTelemetria("leitura");
   }
-  // propriedades reportadas: no maximo uma vez a cada 2 s
-  if (estadoMudou && millis() - ultimoReport >= 2000) {
-    estadoMudou = false;
+  // Presenca: avisa logo quando o PIR deteta ou deixa de detetar movimento
+  // (a lampada so apaga semPresencaSeg depois, mas a app ja mostra "Sem presenca")
+  static int pirAntes = -1;
+  if (pir != pirAntes) {
+    pirAntes = pir;
+    presencaMudou = true;
+  }
+
+  // Quando algo muda (lampada, modo, brilho, alerta, presenca) envia logo uma leitura,
+  // para a app saber em 1-2 s em vez de esperar pela leitura dos 30 s.
+  // No maximo uma vez a cada 2 s, para nao gastar a quota diaria do IoT Hub.
+  if ((estadoMudou || presencaMudou) && millis() - ultimoReport >= 2000) {
     ultimoReport = millis();
-    enviarReportadas();
+    if (estadoMudou) enviarReportadas();
+    estadoMudou = false;
+    presencaMudou = false;
+    enviarTelemetria("evento");
+    ultimoEnvio = millis();  // a proxima leitura periodica conta a partir daqui
   }
   delay(20);
 }
