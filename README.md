@@ -126,12 +126,20 @@ Uma função à parte recebe a telemetria do IoT Hub, guarda cada leitura na tab
 
 ## App Android
 
-| Ecrã | Conteúdo |
-|---|---|
-| Início | Estado da lâmpada, leituras dos sensores, alertas e eventos recentes |
-| Painel | Ligar, desligar, modo automático, brilho, som e página do LCD |
-| Estatísticas | Tempo ligada, presenças, alertas e gráficos (24 horas, 7 dias, 30 dias) |
-| Definições | Limites do Device Twin e informação do dispositivo |
+<table>
+  <tr>
+    <th>Início</th>
+    <th>Painel</th>
+    <th>Estatísticas</th>
+    <th>Definições</th>
+  </tr>
+  <tr>
+    <td><img src="docs/app/01-inicio.png" width="200" alt="Ecrã Início"></td>
+    <td><img src="docs/app/02-painel.png" width="200" alt="Ecrã Painel"></td>
+    <td><img src="docs/app/03-estatisticas.png" width="200" alt="Ecrã Estatísticas"></td>
+    <td><img src="docs/app/04-definicoes.png" width="200" alt="Ecrã Definições"></td>
+  </tr>
+</table>
 
 ### Instalar
 
