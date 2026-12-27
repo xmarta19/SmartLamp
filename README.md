@@ -5,7 +5,9 @@ Candeeiro de secretária inteligente ligado à cloud. Acende quando deteta prese
 **Relatório:** [Relatório - SmartLamp v2](docs/Relatorio_SmartLamp.md)  
 **Apresentação:** [Apresentação - SmartLamp v2](docs/Apresentacao_SmartLamp.pptx)
 
-## Protótipo
+https://github.com/user-attachments/assets/ca273acc-f443-4843-9d79-8cd0476a14db
+
+## Fotos do Protótipo
 
 | Lâmpada ligada | Ecrã do ambiente | Alerta de frio |
 |---|---|---|
