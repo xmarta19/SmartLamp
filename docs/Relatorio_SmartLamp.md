@@ -58,7 +58,7 @@ Sem nenhum comando, a SmartLamp decide sozinha quando acender, com que brilho e 
 - Com um alerta, o buzzer apita 200 ms a cada segundo. Com dois, apita 150 ms a cada 300 ms.
 - Cada mudança de alerta é enviada logo para o Azure.
 
-**Ecrã LCD:** ao arrancar mostra a ligação ao Wi-Fi e ao Azure. Depois alterna a cada 5 segundos entre a página da lâmpada e a do ambiente, e acrescenta uma página de alerta ("""Muito frio!""", """Ar poluido!""" ou """PERIGO!""") quando é preciso.
+**Ecrã LCD:** ao arrancar mostra a ligação ao Wi-Fi e ao Azure. Depois alterna a cada 5 segundos entre a página da lâmpada e a do ambiente, e acrescenta uma página de alerta ("Muito frio!", "Ar poluido!" ou "PERIGO!") quando é preciso.
 
 ## 5. Comunicação com o Azure
 
@@ -94,7 +94,7 @@ Os métodos diretos são invocados no portal do Azure ou pela app e recebem semp
 
 ### 5.3 Definições remotas (Device Twin)
 
-Os limites ficam nas propriedades """desired""" do Device Twin. Quando são alterados no portal ou na app, o ESP32 aplica-os sem ser reprogramado e confirma-os nas propriedades """reported""".
+Os limites ficam nas propriedades "desired" do Device Twin. Quando são alterados no portal ou na app, o ESP32 aplica-os sem ser reprogramado e confirma-os nas propriedades "reported".
 
 | Definição | Descrição | Valor inicial |
 | --- | --- | --- |
@@ -124,7 +124,7 @@ A app foi feita em Kotlin com Jetpack Compose e tem quatro ecrãs, acessíveis p
 | Início | Estado da lâmpada, presença, leituras dos sensores e eventos recentes com filtros |
 | Painel | Ligar, desligar, modo automático, brilho, som dos alertas e página do LCD |
 | Estatísticas | Tempo ligada, presenças e alertas, com gráficos de 24 horas, 7 dias ou 30 dias |
-| Definições | Limites do Device Twin, com um botão """Aplicar""" para guardar |
+| Definições | Limites do Device Twin, com um botão "Aplicar" para guardar |
 
 A app pode ser instalada a partir do ficheiro `SmartLamp.apk`, na página Releases do repositório. O APK publicado inclui a chave da função. A chave será renovada no portal depois da avaliação.
 
@@ -141,7 +141,7 @@ Cada função foi testada no portal do Azure, com pedidos à API e na app. As ca
 | Modo automático | Método direto `auto` | A lâmpada volta ao modo automático |
 | Comando inexistente | Invocar um método que não existe | O dispositivo responde com o erro 404 |
 | Comandos da v1 | Mensagem cloud-to-device `1` | A lâmpada liga |
-| Definições remotas | `tempFrio` alterado para 30 no Device Twin | O ESP32 aplica o valor e entra em alerta de frio, no LCD e nas propriedades """reported""" |
+| Definições remotas | `tempFrio` alterado para 30 no Device Twin | O ESP32 aplica o valor e entra em alerta de frio, no LCD e nas propriedades "reported" |
 | API | Pedidos a cada endpoint | 200 nos pedidos válidos, 400 com dados inválidos, 401 sem chave e 503 com a lâmpada fora da rede |
 | Tempo real | Ligar a lâmpada e passar a mão pelo PIR com a app aberta | As mudanças aparecem na app sem a atualizar |
 
@@ -154,7 +154,7 @@ Cada função foi testada no portal do Azure, com pedidos à API e na app. As ca
 | A API não conseguia ler o Device Twin nem enviar comandos | A connection string usava o endereço do dispositivo em vez do endereço de serviço do IoT Hub | Connection string com o endereço de serviço |
 | A app mostrava a lâmpada desligada muito depois de acender | O ESP32 só enviava leituras de 30 em 30 segundos | Envio imediato de eventos, valor direto do PIR e SignalR |
 | A lista de eventos ficava cheia de repetições | No modo automático, os impulsos curtos do PIR ligam e desligam a lâmpada várias vezes seguidas | A API só conta um evento novo se o estado anterior durou pelo menos 60 segundos |
-| O filtro """Lâmpada""" aparecia vazio | Os eventos de presença enchiam o limite de 100 eventos | Limite de 50 eventos por tipo |
+| O filtro "Lâmpada" aparecia vazio | Os eventos de presença enchiam o limite de 100 eventos | Limite de 50 eventos por tipo |
 
 ## 9. Conclusão
 
